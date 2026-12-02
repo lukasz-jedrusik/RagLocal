@@ -46,21 +46,31 @@ namespace Rag.Services.Backend.Infrastructure.Services
             return json.Message.Content;
         }
 
-        public async Task<string> AskWithHistoryAsync(string context, List<ConversationMessage> history, string currentQuestion)
+        private const string MarkdownFormattingInstruction =
+            "Format the answer as Markdown: use headings, bullet or numbered lists, **bold** for key terms, " +
+            "tables where they clarify comparisons, and fenced code blocks with a language tag for code. " +
+            "Do not wrap the entire answer in a code block.";
+
+        private static List<object> BuildChatMessages(string context, List<ConversationMessage> history, string currentQuestion)
         {
-            var messages = new List<object>();
+            var messages = new List<object>
+            {
+                new { role = "system", content = $"Answer ONLY using this context:\n\n{context}\n\n{MarkdownFormattingInstruction}" }
+            };
 
-            // Add system message with context
-            messages.Add(new { role = "system", content = $"Answer ONLY using this context:\n\n{context}" });
-
-            // Add conversation history
             foreach (var msg in history)
             {
                 messages.Add(new { role = msg.Role, content = msg.Content });
             }
 
-            // Add current question
             messages.Add(new { role = "user", content = currentQuestion });
+
+            return messages;
+        }
+
+        public async Task<string> AskWithHistoryAsync(string context, List<ConversationMessage> history, string currentQuestion)
+        {
+            var messages = BuildChatMessages(context, history, currentQuestion);
 
             // Create request body
             var req = new
@@ -104,19 +114,7 @@ namespace Rag.Services.Backend.Infrastructure.Services
             string currentQuestion,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
-            var messages = new List<object>();
-
-            // Add system message with context
-            messages.Add(new { role = "system", content = $"Answer ONLY using this context:\n\n{context}" });
-
-            // Add conversation history
-            foreach (var msg in history)
-            {
-                messages.Add(new { role = msg.Role, content = msg.Content });
-            }
-
-            // Add current question
-            messages.Add(new { role = "user", content = currentQuestion });
+            var messages = BuildChatMessages(context, history, currentQuestion);
 
             // Create request body with streaming enabled
             var req = new

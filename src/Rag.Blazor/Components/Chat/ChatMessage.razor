@@ -1,10 +1,20 @@
 @using Rag.Blazor.Models
+@using Rag.Blazor.Services
 
 <div class="message-row @(Message.IsUser ? "user" : "bot")">
     <div class="message-content">
-        <div class="message-bubble">
-            @Message.Text
-        </div>
+        @if (Message.IsUser)
+        {
+            <div class="message-bubble">
+                @Message.Text
+            </div>
+        }
+        else
+        {
+            <div class="message-bubble markdown">
+                @((MarkupString)_html)
+            </div>
+        }
         
         @if (!Message.IsUser && Message.Sources != null && Message.Sources.Any())
         {
@@ -33,4 +43,16 @@
 
     [Parameter]
     public ChatMessageModel Message { get; set; } = default!;
+
+    private string _html = string.Empty;
+    private string? _renderedText;
+
+    protected override void OnParametersSet()
+    {
+        if (Message.IsUser || Message.Text == _renderedText)
+            return;
+
+        _renderedText = Message.Text;
+        _html = MarkdownConverter.ToHtml(Message.Text);
+    }
 }
