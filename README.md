@@ -6,19 +6,14 @@ This project provides a RAG (Retrieval-Augmented Generation) backend service usi
 
 Follow these steps to run the application:
 
-### Start Qdrant
+### Start all services (Qdrant, SQL Server, Ollama)
 ```bash
-docker compose up -d
+docker compose -f docker/docker-compose.yml up -d
 ```
 
-### Ollama Serve
+The `ollama-pull` service automatically downloads the `llama3` model on the first start (about 4.7 GB; models are stored in `docker/ollama-data/`). Check progress with:
 ```bash
-ollama serve
-```
-
-Start Ollama
-```bash
-ollama run llama3
+docker compose -f docker/docker-compose.yml logs -f ollama-pull
 ```
 
 ### Ingest Documents
@@ -33,7 +28,7 @@ GET http://localhost:5000/ingest
 
 Call endpoint /ask
 ```bash
-POST http://localhost:5000/ingest
+POST http://localhost:5000/ask
 
 {
   "question": "Can I return after 14 days?"
@@ -50,8 +45,7 @@ example of generated asnwer by Ollama based on data fdrom qdrant:
 
 ## Prerequisites
 
-- Docker (for Qdrant)
-- Ollama
+- Docker (Qdrant, SQL Server and Ollama run as containers; a local Ollama install is not required)
 - .NET SDK
 - Documents to ingest in the `docs/` folder
 
