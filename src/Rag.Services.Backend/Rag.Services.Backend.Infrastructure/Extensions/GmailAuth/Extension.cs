@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Rag.Services.Backend.Domain.Models;
+using Rag.Services.Backend.Infrastructure.Extensions.AppAuth;
 using Rag.Services.Backend.Infrastructure.Extensions.EfCore;
 
 namespace Rag.Services.Backend.Infrastructure.Extensions.GmailAuth
@@ -14,14 +15,9 @@ namespace Rag.Services.Backend.Infrastructure.Extensions.GmailAuth
     {
         public static IServiceCollection AddGmailAuthorization(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
+            services.AddAuthentication()
                 .AddJwtBearer(
-                    JwtBearerDefaults.AuthenticationScheme,
+                    AuthSchemes.Google,
                     o =>
                     {
                         o.RequireHttpsMetadata = true;
@@ -95,12 +91,6 @@ namespace Rag.Services.Backend.Infrastructure.Extensions.GmailAuth
                             }
                         };
                     });
-
-            services.AddAuthorizationBuilder()
-                .SetDefaultPolicy(new AuthorizationPolicyBuilder()
-                    .RequireAuthenticatedUser()
-                    .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
-                    .Build());
 
             return services;
         }

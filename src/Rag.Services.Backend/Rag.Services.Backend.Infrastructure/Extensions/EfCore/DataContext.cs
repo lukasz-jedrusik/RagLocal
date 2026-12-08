@@ -19,9 +19,11 @@ namespace Rag.Services.Backend.Infrastructure.Extensions.EfCore
             {
                 entity.HasKey(static e => e.Id);
                 entity.HasIndex(static e => e.GoogleId).IsUnique();
+                entity.HasIndex(static e => e.KeycloakId).IsUnique();
                 entity.HasIndex(static e => e.Email);
                 entity.Property(static e => e.Email).IsRequired().HasMaxLength(255);
-                entity.Property(static e => e.GoogleId).IsRequired().HasMaxLength(255);
+                entity.Property(static e => e.GoogleId).HasMaxLength(255);
+                entity.Property(static e => e.KeycloakId).HasMaxLength(255);
                 entity.Property(static e => e.Name).IsRequired().HasMaxLength(255);
                 entity.Property(static e => e.PictureUrl).HasMaxLength(500);
             });

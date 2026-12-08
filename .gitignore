@@ -59,6 +59,9 @@ docker/qdrant-data
 # Ollama data
 */ollama-data/*
 
+# Keycloak data
+*/keycloak-data/
+
 # secrects
 client_secret_*.json
 

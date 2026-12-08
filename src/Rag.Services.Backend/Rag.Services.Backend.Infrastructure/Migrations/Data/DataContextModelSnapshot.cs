@@ -147,7 +147,10 @@ namespace Rag.Services.Backend.Infrastructure.Migrations.Data
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("GoogleId")
-                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("KeycloakId")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -168,7 +171,12 @@ namespace Rag.Services.Backend.Infrastructure.Migrations.Data
                     b.HasIndex("Email");
 
                     b.HasIndex("GoogleId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[GoogleId] IS NOT NULL");
+
+                    b.HasIndex("KeycloakId")
+                        .IsUnique()
+                        .HasFilter("[KeycloakId] IS NOT NULL");
 
                     b.ToTable("Users");
                 });

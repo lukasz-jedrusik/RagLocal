@@ -4,8 +4,10 @@ using Rag.Services.Backend.Api.Endpoints;
 using Rag.Services.Backend.Api.Middleware;
 using Rag.Services.Backend.Application.Mappings;
 using Rag.Services.Backend.Infrastructure.DependencyContainer;
+using Rag.Services.Backend.Infrastructure.Extensions.AppAuth;
 using Rag.Services.Backend.Infrastructure.Extensions.EfCore;
 using Rag.Services.Backend.Infrastructure.Extensions.GmailAuth;
+using Rag.Services.Backend.Infrastructure.Extensions.KeycloakAuth;
 using Rag.Services.Backend.Infrastructure.Extensions.MediatR;
 using Rag.Services.Backend.Infrastructure.Extensions.Swagger;
 
@@ -38,6 +40,8 @@ builder.Services
     .AddEndpointsApiExplorer()
     .AddSwagger()
     .AddGmailAuthorization(builder.Configuration)
+    .AddKeycloakAuthorization(builder.Configuration)
+    .AddAppAuthorization(builder.Configuration)
     .AddMediatR()
     .AddApplication(builder.Configuration);
 

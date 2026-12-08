@@ -1,0 +1,25 @@
+@page "/authentication/{action}"
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject NavigationManager Navigation
+
+@if (Action == RemoteAuthenticationActions.LogOutSucceeded)
+{
+    <p>Wylogowano.</p>
+}
+else
+{
+    <RemoteAuthenticatorView Action="@Action" />
+}
+
+@code {
+    [Parameter]
+    public string? Action { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Action == RemoteAuthenticationActions.LogOutSucceeded)
+        {
+            Navigation.NavigateTo("", replace: true);
+        }
+    }
+}

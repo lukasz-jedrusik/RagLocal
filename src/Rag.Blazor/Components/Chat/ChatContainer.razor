@@ -20,8 +20,11 @@
             <!-- Ekran logowania w centrum -->
             <div class="auth-center">
                 <div class="auth-center-content">
-                    <p class="auth-description">Sign in with Google to start chatting and save your conversation history</p>
+                    <p class="auth-description">Sign in with Google or Keycloak to start chatting and save your conversation history</p>
                     <div id="google-signin-button-center" class="google-signin-center"></div>
+                    <div class="keycloak-signin-center">
+                        <button class="keycloak-signin-btn" @onclick="SignInWithKeycloak">Sign in with Keycloak</button>
+                    </div>
                 </div>
             </div>
         }
@@ -105,6 +108,11 @@
     private static bool IsPunctuation(char c)
     {
         return c is '.' or ',' or '!' or '?' or ';' or ':' or ' ';
+    }
+
+    private async Task SignInWithKeycloak()
+    {
+        await AuthService.SignInWithKeycloakAsync();
     }
 
     private void HandleNewChat()

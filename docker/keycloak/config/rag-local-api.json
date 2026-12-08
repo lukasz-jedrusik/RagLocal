@@ -1,0 +1,12 @@
+{
+  "clientId": "rag-local-api",
+  "name": "RagLocal API",
+  "enabled": true,
+  "publicClient": false,
+  "secret": "rag-local-api-dev-secret",
+  "standardFlowEnabled": false,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": true,
+  "protocol": "openid-connect"
+}

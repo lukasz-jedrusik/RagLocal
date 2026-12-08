@@ -5,34 +5,26 @@ namespace Rag.Blazor.Services;
 public class AuthenticatedHttpClient
 {
     private readonly HttpClient _httpClient;
-    private readonly AuthService _authService;
 
     public AuthenticatedHttpClient(AuthService authService)
     {
-        _httpClient = new HttpClient();
-        _authService = authService;
-
-        // Nasłuchuj zmian w stanie autentykacji
-        _authService.OnAuthStateChanged += UpdateAuthorizationHeader;
-
-        // Ustaw początkowy token
-        UpdateAuthorizationHeader();
+        _httpClient = new HttpClient(new BearerTokenHandler(authService) { InnerHandler = new HttpClientHandler() });
     }
 
     public HttpClient HttpClient => _httpClient;
+}
 
-    private void UpdateAuthorizationHeader()
+// Token pobierany dla każdego żądania, bo dla Keycloak może wymagać odświeżenia
+internal sealed class BearerTokenHandler(AuthService authService) : DelegatingHandler
+{
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var token = _authService.GetToken();
-
+        var token = await authService.GetTokenAsync();
         if (!string.IsNullOrEmpty(token))
         {
-            _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
-        else
-        {
-            _httpClient.DefaultRequestHeaders.Authorization = null;
-        }
+
+        return await base.SendAsync(request, cancellationToken);
     }
 }

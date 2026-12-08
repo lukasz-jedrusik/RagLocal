@@ -1,0 +1,23 @@
+{
+  "clientId": "rag-local-ui",
+  "name": "RagLocal UI",
+  "enabled": true,
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "protocol": "openid-connect",
+  "redirectUris": [
+    "http://localhost:5233/*",
+    "https://localhost:7112/*"
+  ],
+  "webOrigins": [
+    "http://localhost:5233",
+    "https://localhost:7112"
+  ],
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "post.logout.redirect.uris": "http://localhost:5233/*##https://localhost:7112/*"
+  }
+}

@@ -19,6 +19,35 @@ services:
       volumes:
         - ./sqlserver/data:/var/opt/mssql/data
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    command: ["start-dev"]
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=Pass.123!
+      - KC_DB=dev-file
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak-data:/opt/keycloak/data
+
+  keycloak-init:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak-init
+    depends_on:
+      - keycloak
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=Pass.123!
+      - HOME=/tmp
+    entrypoint: ["/bin/sh", "-c"]
+    # tr strips CRLF line endings that Windows checkouts may add to the script
+    command: ["tr -d '\\r' < /config/configure.sh > /tmp/configure.sh && sh /tmp/configure.sh"]
+    volumes:
+      - ./keycloak/config:/config:ro
+    restart: "no"
+
   ollama:
     image: ollama/ollama
     ports:
@@ -33,5 +62,5 @@ services:
     environment:
       - OLLAMA_HOST=http://ollama:11434
     entrypoint: ["/bin/sh", "-c"]
-    command: ["until ollama list >/dev/null 2>&1; do sleep 2; done && ollama pull llama3"]
+    command: ["until ollama list >/dev/null 2>&1; do sleep 2; done && ollama pull llama3 && ollama pull nomic-embed-text"]
     restart: "no"

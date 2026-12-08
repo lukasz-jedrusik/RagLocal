@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.Configuration;
 using Rag.Blazor;
@@ -20,6 +21,10 @@ builder.Services.AddSingleton(uiSettings);
 // Configure Google settings from appsettings.json
 var googleSettings = builder.Configuration.GetSection("Google").Get<GoogleSettings>() ?? new GoogleSettings();
 builder.Services.AddSingleton(googleSettings);
+
+// Configure Keycloak (OIDC) from the "Keycloak" section of appsettings.json
+builder.Services.AddOidcAuthentication(options =>
+    builder.Configuration.Bind("Keycloak", options.ProviderOptions));
 
 // Register AuthService
 builder.Services.AddScoped<AuthService>();
